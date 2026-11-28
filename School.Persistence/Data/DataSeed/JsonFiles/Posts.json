@@ -1,0 +1,26 @@
+[
+  {
+    "title": "School News",
+    "content": "Latest news and activities from our school.",
+    "type": 1,
+    "isPublished": true
+  },
+  {
+    "title": "School Events",
+    "content": "Our latest school events and activities.",
+    "type": 1,
+    "isPublished": true
+  },
+  {
+    "title": "Our Students’ Achievements",
+    "content": "We are proud of our students and their achievements.",
+    "type": 2,
+    "isPublished": true
+  },
+  {
+    "title": "Celebrating Excellence",
+    "content": "Celebrating the success and excellence of our students.",
+    "type": 2,
+    "isPublished": true
+  }
+]

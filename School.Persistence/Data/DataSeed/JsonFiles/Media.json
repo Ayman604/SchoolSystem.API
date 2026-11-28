@@ -1,0 +1,34 @@
+[
+  {
+    "fileName": "news1.jpg",
+    "filePath": "News/Images/news1.jpg",
+    "altText": "School news image 1",
+    "type": 1,
+    "category": 1,
+    "isDeleted": false
+  },
+  {
+    "fileName": "news2.jpg",
+    "filePath": "News/Images/news2.jpg",
+    "altText": "School news image 2",
+    "type": 1,
+    "category": 1,
+    "isDeleted": false
+  },
+  {
+    "fileName": "our-pride1.jpg",
+    "filePath": "OurPride/Images/our-pride1.jpg",
+    "altText": "Our pride image 1",
+    "type": 1,
+    "category": 5,
+    "isDeleted": false
+  },
+  {
+    "fileName": "our-pride2.jpg",
+    "filePath": "OurPride/Images/our-pride2.jpg",
+    "altText": "Our pride image 2",
+    "type": 1,
+    "category": 5,
+    "isDeleted": false
+  }
+]

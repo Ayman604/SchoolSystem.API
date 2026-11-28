@@ -10,8 +10,6 @@ namespace School.Domain.Entities.ContentAndMedia
         public string Title { get; set; } = default!;
         public string Content { get; set; } = default!;
         public PostType Type { get; set; }
-
-        [Range(0, int.MaxValue)]
         public bool IsPublished { get; set; }
         public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
 

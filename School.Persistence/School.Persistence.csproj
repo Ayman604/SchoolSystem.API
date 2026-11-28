@@ -14,8 +14,4 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.32" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Data\DataSeed\JsonFiles\" />
-  </ItemGroup>
-
 </Project>
