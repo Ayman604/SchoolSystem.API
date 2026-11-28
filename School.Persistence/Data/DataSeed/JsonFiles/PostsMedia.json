@@ -1,0 +1,42 @@
+[
+  {
+    "postId": 1,
+    "mediaId": 1
+  },
+  {
+    "postId": 1,
+    "mediaId": 2
+  },
+  {
+    "postId": 1,
+    "mediaId": 3
+  },
+  {
+    "postId": 2,
+    "mediaId": 4
+  },
+  {
+    "postId": 2,
+    "mediaId": 5
+  },
+  {
+    "postId": 2,
+    "mediaId": 6
+  },
+  {
+    "postId": 3,
+    "mediaId": 7
+  },
+  {
+    "postId": 3,
+    "mediaId": 8
+  },
+  {
+    "postId": 4,
+    "mediaId": 9
+  },
+  {
+    "postId": 4,
+    "mediaId": 10
+  }
+]

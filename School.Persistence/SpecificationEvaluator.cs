@@ -21,6 +21,20 @@ namespace School.Persistence
                     Query = Query.Where(specifications.Criteria);
                 }
 
+                //if (
+                //    specifications.IncludeExpressions is not null
+                //    && specifications.IncludeExpressions.Any()
+                //)
+                //{
+                //    Query = specifications.IncludeExpressions.Aggregate(
+                //        Query,
+                //        (currentQuery, includeExp) => currentQuery.Include(includeExp)
+                //    );
+                //    foreach (var includeString in specifications.IncludeStrings)
+                //    {
+                //        Query = Query.Include(includeString);
+                //    }
+                //}
                 if (
                     specifications.IncludeExpressions is not null
                     && specifications.IncludeExpressions.Any()
@@ -30,6 +44,13 @@ namespace School.Persistence
                         Query,
                         (currentQuery, includeExp) => currentQuery.Include(includeExp)
                     );
+                }
+
+                if (
+                    specifications.IncludeStrings is not null
+                    && specifications.IncludeStrings.Any()
+                )
+                {
                     foreach (var includeString in specifications.IncludeStrings)
                     {
                         Query = Query.Include(includeString);
