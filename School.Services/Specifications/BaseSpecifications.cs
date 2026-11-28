@@ -48,9 +48,9 @@ namespace School.Services.Specifications
         #endregion
 
         #region Ordering
-        public Expression<Func<TEntity, object>> OrderBy { private set; get; }
+        public Expression<Func<TEntity, object>>? OrderBy { private set; get; }
 
-        public Expression<Func<TEntity, object>> OrderByDescending { private set; get; }
+        public Expression<Func<TEntity, object>>? OrderByDescending { private set; get; }
 
         protected void AddOrderBy(Expression<Func<TEntity, object>> orderByExp)
         {

@@ -3,8 +3,7 @@
     public record UserDTO(
         string NationalID,
         string DisplayName,
-        string Email,
-        string Token
+        string Email
         );
 
 }

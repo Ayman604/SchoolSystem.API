@@ -3,15 +3,17 @@
 namespace School.Shared.DTOs.IdentityDTOs
 {
     public record RegisterDTO(
-        [Required(ErrorMessage = "رقم الهوية مطلوب")]
-        [RegularExpression(@"^[12]\d{9}$", ErrorMessage = "رقم الهوية خطأ")]
+        [Required(ErrorMessage = "رقم الهوية أو الإقامة مطلوب")]
+        [RegularExpression(@"^[12]\d{9}$", ErrorMessage = "رقم الهوية أو الإقامة غير صحيح")]
         string NationalID,
-        string DisplayName,
-        [EmailAddress]
+        [Required] string DisplayName,
+        [Required, EmailAddress]
         string Email,
-        string UserName,
+        [Required] string UserName,
         [Phone]
-        string PhoneNumber
+        string PhoneNumber,
+        [Required, MinLength(8)] string Password,
+        [Required] string ConfirmPassword
         );
 
 }
