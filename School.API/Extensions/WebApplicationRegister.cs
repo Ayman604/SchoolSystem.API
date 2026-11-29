@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using School.Domain.Contracts;
 using School.Persistence.Data.DbContexts;
+using School.Persistence.IdentityData.DbContexts;
 
 namespace School.API.Extensions
 {
@@ -18,12 +19,37 @@ namespace School.API.Extensions
 
             return app;
         }
+        public static async Task<WebApplication> MigrateIdentityDataBaseAsync(this WebApplication app)
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<SchoolIdentityDbcontext>();
+
+            var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
+
+            if (pendingMigrations.Any())
+            {
+                dbContext.Database.Migrate();
+            }
+
+            return app;
+        }
         public static async Task<WebApplication> SeedDataAsync(this WebApplication app)
         {
             using var scope = app.Services.CreateScope();
             var dataInitializer = scope.ServiceProvider.GetRequiredKeyedService<IDataInitializer>(
                 "Default");
             await dataInitializer.InitializeAsync();
+            return app;
+        }
+        public static async Task<WebApplication> SeedIdentityDataAsync(this WebApplication app)
+        {
+            using var scope = app.Services.CreateScope();
+
+            var dataIntializer = scope.ServiceProvider.GetRequiredKeyedService<IDataInitializer>(
+                "Identity");
+
+            await dataIntializer.InitializeAsync();
+
             return app;
         }
     }

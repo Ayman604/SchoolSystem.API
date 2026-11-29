@@ -84,9 +84,11 @@ public sealed class AuthenticationService(
 
     public async Task<Result> ResetPasswordAsync(ResetPasswordDTO dto)
     {
-        if (dto.NewPassword != dto.ConfirmPassword) return Result.Fail(Error.Validation("Identity.PasswordMismatch", "كلمتا المرور غير متطابقتين."));
+        if (dto.NewPassword != dto.ConfirmPassword)
+            return Result.Fail(Error.Validation("Identity.PasswordMismatch", "كلمتا المرور غير متطابقتين."));
         var user = await userManager.FindByEmailAsync(dto.Email);
-        if (user is null || !IsValidOtp(user, dto.Otp)) return Result.Fail(Error.InvalidCredentials("Identity.InvalidOtp", "رمز التحقق غير صحيح أو منتهي."));
+        if (user is null || !IsValidOtp(user, dto.Otp))
+            return Result.Fail(Error.InvalidCredentials("Identity.InvalidOtp", "رمز التحقق غير صحيح أو منتهي."));
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
         var result = await userManager.ResetPasswordAsync(user, token, dto.NewPassword);
         if (!result.Succeeded) return IdentityErrors(result);
@@ -96,25 +98,38 @@ public sealed class AuthenticationService(
 
     public async Task<Result> ChangePasswordAsync(string userId, ChangePasswordDTO dto)
     {
-        if (dto.NewPassword != dto.ConfirmPassword) return Result.Fail(Error.Validation("Identity.PasswordMismatch", "كلمتا المرور غير متطابقتين."));
-        var user = await userManager.FindByIdAsync(userId); if (user is null) return Result.Fail(Error.NotFound());
+        if (dto.NewPassword != dto.ConfirmPassword)
+            return Result.Fail(Error.Validation("Identity.PasswordMismatch", "كلمتا المرور غير متطابقتين."));
+        var user = await userManager.FindByIdAsync(userId);
+        if (user is null)
+            return Result.Fail(Error.NotFound());
         var result = await userManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
-        if (!result.Succeeded) return IdentityErrors(result);
-        user.RefreshToken = null; user.RefreshTokenExpiryTime = null; return await UpdateAsync(user);
+        if (!result.Succeeded)
+            return IdentityErrors(result);
+        user.RefreshToken = null;
+        user.RefreshTokenExpiryTime = null;
+        return await UpdateAsync(user);
     }
 
     public async Task<Result> DeleteAccountAsync(string userId, DeleteAccountDTO dto)
     {
-        var user = await userManager.FindByIdAsync(userId); if (user is null) return Result.Fail(Error.NotFound());
-        if (!(await signInManager.CheckPasswordSignInAsync(user, dto.Password, false)).Succeeded) return Result.Fail(Error.InvalidCredentials());
-        user.IsDeleted = true; user.DeletedAt = DateTime.UtcNow; user.RefreshToken = null; user.RefreshTokenExpiryTime = null;
+        var user = await userManager.FindByIdAsync(userId);
+        if (user is null)
+            return Result.Fail(Error.NotFound());
+        if (!(await signInManager.CheckPasswordSignInAsync(user, dto.Password, false)).Succeeded)
+            return Result.Fail(Error.InvalidCredentials());
+        user.IsDeleted = true; user.DeletedAt = DateTime.UtcNow; user.RefreshToken = null;
+        user.RefreshTokenExpiryTime = null;
         return await UpdateAsync(user);
     }
 
     public async Task<Result> VerifyEmailAsync(VerifyEmailDTO dto)
     {
-        var user = await userManager.FindByEmailAsync(dto.Email); if (user is null) return Result.Fail(Error.NotFound());
-        var result = await userManager.ConfirmEmailAsync(user, dto.Token); return result.Succeeded ? Result.OK() : IdentityErrors(result);
+        var user = await userManager.FindByEmailAsync(dto.Email);
+        if (user is null)
+            return Result.Fail(Error.NotFound());
+        var result = await userManager.ConfirmEmailAsync(user, dto.Token);
+        return result.Succeeded ? Result.OK() : IdentityErrors(result);
     }
 
     public async Task<bool> CheckEmailAsync(string email)
