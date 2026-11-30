@@ -9,6 +9,7 @@ using School.Shared.DTOs.IdentityDTOs;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Security.Cryptography;
 
 namespace School.Services.Services;
 
@@ -83,7 +84,9 @@ public class AuthenticationService : IAuthenticationService
 
         var claims = new List<Claim>()
         {
-            new Claim(JwtRegisteredClaimNames.Email, user.Email!),
+            new Claim(JwtRegisteredClaimNames.Sub, user.Id),
+            new Claim(ClaimTypes.NameIdentifier, user.Id),
+            new Claim(ClaimTypes.Email, user.Email!),
             new Claim(JwtRegisteredClaimNames.Name, user.UserName!),
         };
 
@@ -107,6 +110,93 @@ public class AuthenticationService : IAuthenticationService
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
     #endregion
+
+    public async Task<Result> ForgotPasswordAsync(ForgotPasswordDTO dto)
+    {
+        var user = await _userManager.FindByEmailAsync(dto.Email);
+        if (user is null || user.IsDeleted) return Result.OK();
+
+        var otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+        user.PasswordResetOtpHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(otp)));
+        user.PasswordResetOtpExpiry = DateTime.UtcNow.AddMinutes(10);
+        user.PasswordResetOtpAttempts = 0;
+        user.PasswordResetOtpUsed = false;
+
+        var update = await _userManager.UpdateAsync(user);
+        if (!update.Succeeded) return IdentityErrors(update);
+
+        await _emailService.SendAsync(dto.Email, "استرجاع كلمة المرور", $"رمز استرجاع كلمة المرور: {otp}");
+        return Result.OK();
+    }
+
+    public async Task<Result> VerifyResetPasswordOtpAsync(VerifyOtpDTO dto)
+    {
+        var user = await _userManager.FindByEmailAsync(dto.Email);
+        if (user is null || !IsValidOtp(user, dto.Otp))
+            return Result.Fail(Error.InvalidCredentials("Identity.InvalidOtp", "رمز التحقق غير صحيح أو منتهي."));
+
+        return Result.OK();
+    }
+
+    public async Task<Result> ResetPasswordAsync(ResetPasswordDTO dto)
+    {
+        if (dto.NewPassword != dto.ConfirmPassword)
+            return Result.Fail(Error.Validation("Identity.PasswordMismatch", "كلمتا المرور غير متطابقتين."));
+
+        var user = await _userManager.FindByEmailAsync(dto.Email);
+        if (user is null || !IsValidOtp(user, dto.Otp))
+            return Result.Fail(Error.InvalidCredentials("Identity.InvalidOtp", "رمز التحقق غير صحيح أو منتهي."));
+
+        var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var result = await _userManager.ResetPasswordAsync(user, resetToken, dto.NewPassword);
+        if (!result.Succeeded) return IdentityErrors(result);
+
+        user.PasswordResetOtpUsed = true;
+        user.PasswordResetOtpHash = null;
+        user.PasswordResetOtpExpiry = null;
+        user.SecurityStamp = Guid.NewGuid().ToString();
+        return await UpdateAsync(user);
+    }
+
+    public async Task<Result> ChangePasswordAsync(string userId, ChangePasswordDTO dto)
+    {
+        if (dto.NewPassword != dto.ConfirmPassword)
+            return Result.Fail(Error.Validation("Identity.PasswordMismatch", "كلمتا المرور غير متطابقتين."));
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null || user.IsDeleted) return Result.Fail(Error.NotFound());
+
+        var result = await _userManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
+        if (!result.Succeeded) return IdentityErrors(result);
+
+        user.SecurityStamp = Guid.NewGuid().ToString();
+        return await UpdateAsync(user);
+    }
+
+    public async Task<Result> DeleteAccountAsync(string userId, DeleteAccountDTO dto)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null || user.IsDeleted) return Result.Fail(Error.NotFound());
+
+        if (!(await _signInManager.CheckPasswordSignInAsync(user, dto.Password, false)).Succeeded)
+            return Result.Fail(Error.InvalidCredentials());
+
+        user.IsDeleted = true;
+        user.DeletedAt = DateTime.UtcNow;
+        user.SecurityStamp = Guid.NewGuid().ToString();
+        return await UpdateAsync(user);
+    }
+
+    public async Task<bool> CheckEmailAsync(string email) =>
+        await _userManager.Users.AnyAsync(x => x.Email == email && !x.IsDeleted);
+
+    public async Task<Result<UserDTO>> GetUserByEmailAsync(string email)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        return user is null || user.IsDeleted
+            ? Error.NotFound()
+            : new UserDTO(user.NationalID, user.DisplayName, string.Empty);
+    }
 
     //public async Task<Result<AuthenticationResponseDTO>> RefreshTokenAsync(RefreshTokenDTO dto)
     //{
@@ -201,6 +291,21 @@ public class AuthenticationService : IAuthenticationService
     //    return user is null ? Error.NotFound() : new UserDTO(user.NationalID, user.DisplayName, user.Email!);
     //}
     #endregion
+
+    private static bool IsValidOtp(ApplicationUser user, string otp) =>
+        !user.PasswordResetOtpUsed &&
+        user.PasswordResetOtpExpiry > DateTime.UtcNow &&
+        user.PasswordResetOtpAttempts < 5 &&
+        user.PasswordResetOtpHash == Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(otp)));
+
+    private async Task<Result> UpdateAsync(ApplicationUser user)
+    {
+        var result = await _userManager.UpdateAsync(user);
+        return result.Succeeded ? Result.OK() : IdentityErrors(result);
+    }
+
+    private static Result IdentityErrors(IdentityResult result) =>
+        Result.Fail(Error.Validation("Identity.Validation", string.Join("; ", result.Errors.Select(x => x.Description))));
 
     #region Privates 
     //private async Task<AuthenticationResponseDTO> CreateResponseAsync(ApplicationUser user)

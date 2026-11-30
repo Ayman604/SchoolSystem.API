@@ -89,7 +89,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     options.Password.RequireDigit = true;
     options.Password.RequireUppercase = true;
     options.Password.RequireLowercase = true;
-    options.SignIn.RequireConfirmedEmail = true;// Come to see if Required Confirmation Email or not 
+    options.SignIn.RequireConfirmedEmail = false;
 })
 .AddRoles<IdentityRole>()
 .AddSignInManager<SignInManager<ApplicationUser>>() // come to see if neeeded
