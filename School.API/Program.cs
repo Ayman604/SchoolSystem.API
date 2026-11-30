@@ -65,7 +65,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy("DevelopmentPolicy",
         builder =>
         {
-            builder.AllowAnyHeader().AllowAnyOrigin().AllowAnyMethod();
+            builder.WithOrigins("http://localhost:4200")
+                .AllowCredentials().AllowAnyHeader().AllowAnyMethod();
         });
 });
 #endregion
@@ -83,22 +84,22 @@ builder.Services.AddKeyedScoped<IDataInitializer, IdentityDataInitializer>("Iden
 //Register User Repo
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
 {
-    options.User.RequireUniqueEmail = true;
+
     options.Password.RequiredLength = 8;
     options.Password.RequireDigit = true;
     options.Password.RequireUppercase = true;
     options.Password.RequireLowercase = true;
-    options.Password.RequireNonAlphanumeric = true;
+    options.SignIn.RequireConfirmedEmail = true;// Come to see if Required Confirmation Email or not 
 })
 .AddRoles<IdentityRole>()
-.AddSignInManager<SignInManager<ApplicationUser>>()
+.AddSignInManager<SignInManager<ApplicationUser>>() // come to see if neeeded
 .AddEntityFrameworkStores<SchoolIdentityDbcontext>()
 .AddDefaultTokenProviders();
-var jwtKey = builder.Configuration["Jwt:Key"]
+var jwtKey = builder.Configuration["JWTOptions:SecretKey"]
     ?? throw new InvalidOperationException("Jwt:Key is missing.");
-var jwtIssuer = builder.Configuration["Jwt:Issuer"]
+var jwtIssuer = builder.Configuration["JWTOptions:Issuer"]
     ?? throw new InvalidOperationException("Jwt:Issuer is missing.");
-var jwtAudience = builder.Configuration["Jwt:Audience"]
+var jwtAudience = builder.Configuration["JWTOptions:Audience"]
     ?? throw new InvalidOperationException("Jwt:Audience is missing.");
 builder.Services.AddAuthentication(options =>
 {
@@ -120,7 +121,7 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidAudience = jwtAudience,
         ValidateLifetime = true,
-        ClockSkew = TimeSpan.Zero
+
     };
 });
 

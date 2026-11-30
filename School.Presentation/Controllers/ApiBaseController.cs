@@ -8,12 +8,12 @@ namespace School.Presentation.Controllers
 {
     [ApiController]
     [Route(template: "api/[Controller]")]
-    public abstract class ApiBaseController : ControllerBase
+    public class ApiBaseController : ControllerBase
     {
         protected IActionResult HandleResult(Result result)
         {
             if (result.IsSuccess)
-                return Ok();
+                return NoContent();
             else
                 return HandleProblem(result.Errors);
         }

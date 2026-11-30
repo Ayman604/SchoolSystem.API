@@ -1,40 +1,79 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using School.Services.Abstraction;
 using School.Shared.DTOs.IdentityDTOs;
 
 namespace School.Presentation.Controllers;
 
-public sealed class AuthenticationController(IAuthenticationService service) : ApiBaseController
+public class AuthenticationController : ApiBaseController
 {
+    private readonly IAuthenticationService _authenticationService;
+    public AuthenticationController(IAuthenticationService authenticationService)
+    {
+        _authenticationService = authenticationService;
+    }
     [HttpPost("register")]
-    public async Task<ActionResult<AuthenticationResponseDTO>> Register(RegisterDTO dto) => HandleResult(await service.RegisterAsync(dto));
+    public async Task<ActionResult<UserDTO>> Register(RegisterDTO registerDTO)
+    {
+        var result = await _authenticationService.RegisterAsync(registerDTO);
+
+        return HandleResult(result);
+    }
 
     [HttpPost("login")]
-    public async Task<ActionResult<AuthenticationResponseDTO>> Login(LoginDTO dto) => HandleResult(await service.LoginAsync(dto));
+    public async Task<ActionResult<UserDTO>> Login(LoginDTO loginDTO)
+    {
+        var result = await _authenticationService.LoginAsync(loginDTO);
 
-    [HttpPost("refresh-token")]
-    public async Task<ActionResult<AuthenticationResponseDTO>> RefreshToken(RefreshTokenDTO dto) => HandleResult(await service.RefreshTokenAsync(dto));
+        return HandleResult(result);
+    }
 
-    [Authorize, HttpPost("logout")]
-    public async Task<IActionResult> Logout(RefreshTokenDTO dto) => HandleResult(await service.LogoutAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!, dto.RefreshToken));
+    //[HttpPost("refresh-token")]
+    //public async Task<ActionResult<AuthenticationResponseDTO>> RefreshToken() => HandleAuthenticationResult(await _authenticationService.RefreshTokenAsync(new RefreshTokenDTO(Request.Cookies[RefreshTokenCookieName])));
 
-    [HttpPost("forgot-password")]
-    public async Task<IActionResult> ForgotPassword(ForgotPasswordDTO dto) => HandleResult(await service.ForgotPasswordAsync(dto));
+    //[HttpPost("logout")]
+    //public async Task<IActionResult> Logout()
+    //{
+    //    var result = await _authenticationService.LogoutAsync(Request.Cookies[RefreshTokenCookieName]!);
+    //    if (result.IsSuccess) Response.Cookies.Delete(RefreshTokenCookieName, CookieOptions());
+    //    return HandleResult(result);
+    //}
 
-    [HttpPost("verify-reset-otp")]
-    public async Task<IActionResult> VerifyResetOtp(VerifyOtpDTO dto) => HandleResult(await service.VerifyResetPasswordOtpAsync(dto));
+    //private const string RefreshTokenCookieName = "refreshToken";
 
-    [HttpPost("reset-password")]
-    public async Task<IActionResult> ResetPassword(ResetPasswordDTO dto) => HandleResult(await service.ResetPasswordAsync(dto));
 
-    [Authorize, HttpPut("change-password")]
-    public async Task<IActionResult> ChangePassword(ChangePasswordDTO dto) => HandleResult(await service.ChangePasswordAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!, dto));
+    //private ActionResult<AuthenticationResponseDTO> HandleAuthenticationResult(Result<AuthenticationResponseDTO> result)
+    //{
+    //    if (result.IsSuccess)
+    //        Response.Cookies.Append(RefreshTokenCookieName, result.Value.RefreshToken, CookieOptions());
+    //    return HandleResult(result);
+    //}
+    #region Secondary 
+    //private static CookieOptions CookieOptions() => new()
+    //{
+    //    HttpOnly = true,
+    //    Secure = true,
+    //    SameSite = SameSiteMode.Lax,
+    //    Expires = DateTime.UtcNow.AddDays(7),
+    //    Path = "/api/Authentication"
+    //};
 
-    [Authorize, HttpDelete("delete-account")]
-    public async Task<IActionResult> DeleteAccount(DeleteAccountDTO dto) => HandleResult(await service.DeleteAccountAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!, dto));
+    //[HttpPost("forgot-password")]
+    //public async Task<IActionResult> ForgotPassword(ForgotPasswordDTO dto) => HandleResult(await _authenticationService.ForgotPasswordAsync(dto));
 
-    [HttpPost("verify-email")]
-    public async Task<IActionResult> VerifyEmail(VerifyEmailDTO dto) => HandleResult(await service.VerifyEmailAsync(dto));
+    //[HttpPost("verify-reset-otp")]
+    //public async Task<IActionResult> VerifyResetOtp(VerifyOtpDTO dto) => HandleResult(await _authenticationService.VerifyResetPasswordOtpAsync(dto));
+
+    //[HttpPost("reset-password")]
+    //public async Task<IActionResult> ResetPassword(ResetPasswordDTO dto) => HandleResult(await _authenticationService.ResetPasswordAsync(dto));
+
+    //[Authorize, HttpPut("change-password")]
+    //public async Task<IActionResult> ChangePassword(ChangePasswordDTO dto) => HandleResult(await _authenticationService.ChangePasswordAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!, dto));
+
+    //[Authorize, HttpDelete("delete-account")]
+    //public async Task<IActionResult> DeleteAccount(DeleteAccountDTO dto) => HandleResult(await _authenticationService.DeleteAccountAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!, dto));
+
+    //[HttpPost("verify-email")]
+    //public async Task<IActionResult> VerifyEmail(VerifyEmailDTO dto) => HandleResult(await _authenticationService.VerifyEmailAsync(dto));
+    #endregion
+
 }
