@@ -15,7 +15,9 @@ namespace School.Shared.DTOs.PostDTOs
         public bool IsPublished { get; set; }
 
         public DateTime UpdatedAtUtc { get; set; }
+        public bool IsDeleted { get; set; }
 
+        public DateTime? DeletedAtUtc { get; set; }
         public IReadOnlyList<PostMediaDTO> MediaAttachments { get; set; }
             = [];
     }

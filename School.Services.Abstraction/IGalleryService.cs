@@ -11,6 +11,12 @@ namespace School.Services.Abstraction
         Task<Result<bool>> DeleteFromGalleryAsync(int id);
         Task<Result<GalleryPaginatedResultDTO>> GetAllGalleryMediaAsync(GalleryQueryParams queryParams);
         Task<Result<GalleryMediaDTO>> GetGalleryMediaByIdAsync(int id);
+        Task<Result<GalleryPaginatedResultDTO>> GetAllGalleryMediaForAdminAsync(GalleryQueryParams queryParams);
+        Task<Result<bool>> HideAsync(int id);
+
+        Task<Result<bool>> RestoreAsync(int id);
+
+        Task<Result<bool>> PermanentDeleteAsync(int id);
 
 
 

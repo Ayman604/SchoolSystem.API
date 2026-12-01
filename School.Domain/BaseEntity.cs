@@ -11,7 +11,8 @@ namespace School.Domain
 
         [Required]
         public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
-
+        public bool IsDeleted { get; set; }
+        public DateTime? DeletedAtUtc { get; set; }
 
 
     }

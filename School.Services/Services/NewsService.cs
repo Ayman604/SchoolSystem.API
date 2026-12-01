@@ -13,5 +13,7 @@ namespace School.Services.Services
 
         protected override PostType ContentType =>
             PostType.News;
+        protected override MediaCategory MediaCategory =>
+    MediaCategory.News;
     }
 }

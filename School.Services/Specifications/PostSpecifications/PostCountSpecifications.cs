@@ -4,12 +4,17 @@ using School.Shared.DTOs.PostDTOs;
 
 namespace School.Services.Specifications.PostSpecifications
 {
-    public class PostCountSpecifications : BaseSpecifications<Post, int>
+    public class PostCountSpecifications
+     : BaseSpecifications<Post, int>
     {
         public PostCountSpecifications(
             PostType type,
-            PostQueryParams queryParams)
-            : base(PostSpecificationsHelper.GetCriteria(type, queryParams))
+            PostQueryParams queryParams,
+            bool includeDeleted = false)
+            : base(PostSpecificationsHelper.GetCriteria(
+                type,
+                queryParams,
+                includeDeleted))
         {
         }
     }

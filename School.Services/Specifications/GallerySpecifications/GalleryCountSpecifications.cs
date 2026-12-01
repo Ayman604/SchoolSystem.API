@@ -5,8 +5,8 @@ namespace School.Services.Specifications.GallerySpecifications
 {
     public class GalleryCountSpecifications : BaseSpecifications<Media, int>
     {
-        public GalleryCountSpecifications(GalleryQueryParams queryParams)
-            : base(GallerySpecificationsHelper.GetCriteria(queryParams))
+        public GalleryCountSpecifications(GalleryQueryParams queryParams, bool includeDeleted = false)
+            : base(GallerySpecificationsHelper.GetCriteria(queryParams, includeDeleted))
         {
         }
     }

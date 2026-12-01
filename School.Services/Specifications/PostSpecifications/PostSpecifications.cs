@@ -8,16 +8,18 @@ namespace School.Services.Specifications.PostSpecifications
     internal static class PostSpecificationsHelper
     {
         public static Expression<Func<Post, bool>> GetCriteria(
-            PostType type,
-            PostQueryParams queryParams)
+        PostType type,
+        PostQueryParams queryParams,
+        bool includeDeleted = false)
         {
             return post =>
-                post.Type == type &&
-                (queryParams.IsPublished == null ||
-                 post.IsPublished == queryParams.IsPublished) &&
-                (string.IsNullOrWhiteSpace(queryParams.Search) ||
-                 post.Title.Contains(queryParams.Search) ||
-                 post.Content.Contains(queryParams.Search));
+           post.Type == type &&
+           (includeDeleted || !post.IsDeleted) &&
+           (queryParams.IsPublished == null ||
+            post.IsPublished == queryParams.IsPublished) &&
+           (string.IsNullOrWhiteSpace(queryParams.Search) ||
+            post.Title.Contains(queryParams.Search) ||
+            post.Content.Contains(queryParams.Search));
         }
     }
 
@@ -25,8 +27,12 @@ namespace School.Services.Specifications.PostSpecifications
     {
         public PostSpecifications(
             PostType type,
-            PostQueryParams queryParams)
-            : base(PostSpecificationsHelper.GetCriteria(type, queryParams))
+            PostQueryParams queryParams,
+            bool includeDeleted = false)
+            : base(PostSpecificationsHelper.GetCriteria(
+                type,
+                queryParams,
+                includeDeleted))
         {
             AddInclude("MediaAttachments.Media");
 
@@ -55,3 +61,4 @@ namespace School.Services.Specifications.PostSpecifications
         }
     }
 }
+

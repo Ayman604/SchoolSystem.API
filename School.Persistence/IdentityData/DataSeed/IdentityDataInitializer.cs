@@ -39,39 +39,22 @@ namespace School.Persistence.IdentityData.DataSeed
                     //Create Object from Application User.
                     var UserAyman = new ApplicationUser
                     {
-                        NationalID = "6046046046",
+                        NationalID = "1604604604",
                         DisplayName = "Ayman Elzoghby",
                         UserName = "AymanElzoghby",
                         Email = "aymanelzoghby090@gmail.com",
                         PhoneNumber = "0558009730",
                     };
-                    var StudentAyman = new ApplicationUser
-                    {
-                        NationalID = "6046046040",
-                        DisplayName = "Student Ayman",
-                        UserName = "StudentAyman",
-                        Email = "aymanelzoghby090@gmail.com",
-                        PhoneNumber = "0558009730",
-                    };
-                    var ParentAyman = new ApplicationUser
-                    {
-                        NationalID = "6046046044",
-                        DisplayName = "Parent Ayman",
-                        UserName = "ParentAyman",
-                        Email = "aymanelzoghby090@gmail.com",
-                        PhoneNumber = "0558009730",
-                    };
+
 
                     // Create User and password.
                     await _userManager.CreateAsync(UserAyman, "Aym@n_ElZ0ghby6o4");
-                    await _userManager.CreateAsync(StudentAyman, "Aym@n_ElZ0ghby6o4");
-                    await _userManager.CreateAsync(ParentAyman, "Aym@n_ElZ0ghby6o4");
+
                     //Give User his roles.
                     var RolesAyman = new List<string> { "SuperAdmin", "Admin", "Teacher" };
                     // Assign Roles for their owned User.
                     await _userManager.AddToRolesAsync(UserAyman, RolesAyman);
-                    await _userManager.AddToRoleAsync(StudentAyman, "Student");
-                    await _userManager.AddToRoleAsync(ParentAyman, "Parent");
+
 
                 }
             }

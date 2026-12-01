@@ -3,13 +3,16 @@ using School.Domain.Enums;
 
 namespace School.Services.Specifications.GallerySpecifications
 {
-    public class GalleryByIdSpecifications : BaseSpecifications<Media, int>
+    public class GalleryByIdSpecifications
+    : BaseSpecifications<Media, int>
     {
-        public GalleryByIdSpecifications(int id)
+        public GalleryByIdSpecifications(
+            int id,
+            bool includeDeleted = false)
             : base(media =>
                 media.Id == id &&
                 media.Category == MediaCategory.Gallery &&
-                !media.IsDeleted)
+                (includeDeleted || !media.IsDeleted))
         {
         }
     }

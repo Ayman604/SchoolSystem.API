@@ -17,5 +17,13 @@ namespace School.Services.Abstraction
 
         Task<Result<PostPaginatedResultDTO>> GetAllAsync(
             PostQueryParams queryParams);
+
+        Task<Result> HideAsync(int id);
+
+        Task<Result> RestoreAsync(int id);
+
+        Task<Result> PermanentDeleteAsync(int id);
+        Task<Result<PostPaginatedResultDTO>> GetAllForAdminAsync(
+    PostQueryParams queryParams);
     }
 }

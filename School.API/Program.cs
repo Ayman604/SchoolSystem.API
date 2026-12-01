@@ -135,6 +135,10 @@ builder.Services.AddScoped<INewsService, NewsService>();
 builder.Services.AddScoped<IOurPrideService, OurPrideService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+builder.Services.AddHttpClient<IImageKitService, ImageKitService>();
+builder.Services.AddHttpClient<IImageKitService, ImageKitService>();
+
+builder.Services.AddScoped<IMediaService, MediaService>();
 #endregion
 #endregion
 var app = builder.Build();

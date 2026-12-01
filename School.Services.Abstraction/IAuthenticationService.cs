@@ -14,12 +14,27 @@ namespace School.Services.Abstraction
 
         Task<Result<UserDTO>> RegisterAsync(RegisterDTO registerDTO);
 
-        Task<Result> ForgotPasswordAsync(ForgotPasswordDTO dto);
-        Task<Result> VerifyResetPasswordOtpAsync(VerifyOtpDTO dto);
-        Task<Result> ResetPasswordAsync(ResetPasswordDTO dto);
-        Task<Result> ChangePasswordAsync(string userId, ChangePasswordDTO dto);
-        Task<Result> DeleteAccountAsync(string userId, DeleteAccountDTO dto);
-        Task<bool> CheckEmailAsync(string email);
+        //CheckEmail
+        //Email=>bool
+
+        Task<bool> CheckAccAsync(string ID);
+
+        //GetUserByEmail
+
+        //Email=>UserDTO [Email-DisplayName-Token]
+        //=> Not Found Error
+
         Task<Result<UserDTO>> GetUserByEmailAsync(string email);
+
+        Task<Result<UserDTO>> GetUserByNationalIdAsync(string nationalId);
+
+
+        //Task<Result> ForgotPasswordAsync(ForgotPasswordDTO dto);
+        //Task<Result> VerifyResetPasswordOtpAsync(VerifyOtpDTO dto);
+        //Task<Result> ResetPasswordAsync(ResetPasswordDTO dto);
+        //Task<Result> ChangePasswordAsync(string userId, ChangePasswordDTO dto);
+        //Task<Result> DeleteAccountAsync(string userId, DeleteAccountDTO dto);
+        //Task<bool> CheckEmailAsync(string email);
+        //Task<Result<UserDTO>> GetUserByEmailAsync(string email);
     }
 }

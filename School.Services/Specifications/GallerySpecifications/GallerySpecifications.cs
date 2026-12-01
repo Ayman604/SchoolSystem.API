@@ -5,8 +5,12 @@ namespace School.Services.Specifications.GallerySpecifications
 {
     public class GallerySpecifications : BaseSpecifications<Media, int>
     {
-        public GallerySpecifications(GalleryQueryParams queryParams)
-            : base(GallerySpecificationsHelper.GetCriteria(queryParams))
+        public GallerySpecifications(
+    GalleryQueryParams queryParams,
+    bool includeDeleted = false)
+    : base(GallerySpecificationsHelper.GetCriteria(
+        queryParams,
+        includeDeleted))
         {
             switch (queryParams.Sort)
             {

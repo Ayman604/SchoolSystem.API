@@ -17,7 +17,7 @@ namespace School.Persistence.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.32")
+                .HasAnnotation("ProductVersion", "8.0.34")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -43,6 +43,9 @@ namespace School.Persistence.Data.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETUTCDATE()");
 
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("FileName")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -52,6 +55,10 @@ namespace School.Persistence.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ImageKitFileId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
@@ -89,6 +96,12 @@ namespace School.Persistence.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsPublished")
                         .ValueGeneratedOnAdd()
@@ -131,7 +144,7 @@ namespace School.Persistence.Data.Migrations
 
             modelBuilder.Entity("School.Domain.Entities.ContentAndMedia.PostMedia", b =>
                 {
-                    b.HasOne("School.Domain.Entities.ContentAndMedia.Media", null)
+                    b.HasOne("School.Domain.Entities.ContentAndMedia.Media", "Media")
                         .WithOne()
                         .HasForeignKey("School.Domain.Entities.ContentAndMedia.PostMedia", "MediaId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -142,6 +155,8 @@ namespace School.Persistence.Data.Migrations
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Media");
                 });
 
             modelBuilder.Entity("School.Domain.Entities.ContentAndMedia.Post", b =>

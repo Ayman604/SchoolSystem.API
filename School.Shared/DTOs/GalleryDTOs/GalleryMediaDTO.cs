@@ -12,6 +12,12 @@ namespace School.Shared.DTOs.GalleryDTOs
 
         public string AltText { get; set; } = default!;
 
+        public string ImageKitFileId { get; set; } = default!;
+
+        public bool IsDeleted { get; set; }
+
+        public DateTime? DeletedAtUtc { get; set; }
+
         public MediaType Type { get; set; }
     }
 }
