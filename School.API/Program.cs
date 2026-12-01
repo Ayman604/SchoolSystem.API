@@ -9,7 +9,6 @@ using School.Domain.Entities.IdentityModule;
 using School.Persistence.Data.DataSeed;
 using School.Persistence.Data.DbContexts;
 using School.Persistence.IdentityData.DataSeed;
-using School.Persistence.IdentityData.DbContexts;
 using School.Persistence.Repositories;
 using School.Presentation.Controllers;
 using School.Services.Abstraction;
@@ -73,8 +72,8 @@ builder.Services.AddCors(options =>
 #region DataBase & DbContexts
 builder.Services.AddDbContext<SchoolDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddDbContext<SchoolIdentityDbcontext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection")));
+//builder.Services.AddDbContext<SchoolIdentityDbcontext>(options =>
+//    options.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection")));
 #endregion
 #region Data initializer
 builder.Services.AddKeyedScoped<IDataInitializer, DataInitializer>("Default");
@@ -93,7 +92,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 })
 .AddRoles<IdentityRole>()
 .AddSignInManager<SignInManager<ApplicationUser>>() // come to see if neeeded
-.AddEntityFrameworkStores<SchoolIdentityDbcontext>()
+.AddEntityFrameworkStores<SchoolDbContext>()
 .AddDefaultTokenProviders();
 var jwtKey = builder.Configuration["JWTOptions:SecretKey"]
     ?? throw new InvalidOperationException("Jwt:Key is missing.");
@@ -144,7 +143,6 @@ builder.Services.AddScoped<IMediaService, MediaService>();
 var app = builder.Build();
 #region Web Application Register 
 await app.MigrateDataBaseAsync();
-await app.MigrateIdentityDataBaseAsync();
 
 await app.SeedDataAsync();
 await app.SeedIdentityDataAsync();
