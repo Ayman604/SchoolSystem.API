@@ -18,6 +18,8 @@ namespace School.Presentation.Controllers
                 return HandleProblem(result.Errors);
         }
         protected string GetEmailFromToken() => User.FindFirstValue(ClaimTypes.Email)!;
+        protected string GetNationalIdFromToken() => User.FindFirstValue("NationalID")!;
+
         protected ActionResult<TValue> HandleResult<TValue>(Result<TValue> result)
         {
             if (result.IsSuccess)

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using School.API.CustomMiddlewares;
 using School.API.Extensions;
 using School.Domain.Contracts;
 using School.Domain.Entities.IdentityModule;
@@ -59,13 +60,17 @@ builder.Services.AddSwaggerGen(c =>
         }
     );
 });
+var clientUrl = builder.Configuration["URLs:ClientURL"]!;
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("DevelopmentPolicy",
-        builder =>
+        policy =>
         {
-            builder.WithOrigins("http://localhost:4200")
-                .AllowCredentials().AllowAnyHeader().AllowAnyMethod();
+            policy
+                .WithOrigins(clientUrl)
+                .AllowCredentials()
+                .AllowAnyHeader()
+                .AllowAnyMethod();
         });
 });
 #endregion
@@ -110,7 +115,16 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    options.SaveToken = true;
+    options.SaveToken = false;
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            context.Token = context.Request.Cookies["access_token"];
+
+            return Task.CompletedTask;
+        }
+    };
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,
@@ -120,6 +134,7 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidAudience = jwtAudience,
         ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
 
     };
 });
@@ -135,7 +150,7 @@ builder.Services.AddScoped<IOurPrideService, OurPrideService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddHttpClient<IImageKitService, ImageKitService>();
-builder.Services.AddHttpClient<IImageKitService, ImageKitService>();
+
 
 builder.Services.AddScoped<IMediaService, MediaService>();
 #endregion
@@ -147,6 +162,8 @@ await app.MigrateDataBaseAsync();
 await app.SeedDataAsync();
 await app.SeedIdentityDataAsync();
 #endregion
+#region Pipeline 
+app.UseMiddleware<ExceptionHandlerMiddleware>();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -161,9 +178,10 @@ if (app.Environment.IsDevelopment())
 app.UseStaticFiles();
 app.UseHttpsRedirection();
 app.UseCors("DevelopmentPolicy");
+app.UseMiddleware<OriginValidationMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
+#endregion
 app.Run();

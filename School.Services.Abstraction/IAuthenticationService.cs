@@ -7,12 +7,13 @@ namespace School.Services.Abstraction
     {
         //Login
         //Email,Password=>Token,DisplayName,Email
-        Task<Result<UserDTO>> LoginAsync(LoginDTO loginDTO);
+        Task<Result<AuthenticationLoginResultDTO>> LoginAsync(
+     LoginDTO loginDTO);
 
         //Register
         //Email,Password,DisplayName,UserName,PhoneNumber=>Token,DisplayName,Email
 
-        Task<Result<UserDTO>> RegisterAsync(RegisterDTO registerDTO);
+        Task<Result<AuthenticationLoginResultDTO>> RegisterAsync(RegisterDTO registerDTO);
 
         //CheckEmail
         //Email=>bool
@@ -24,9 +25,9 @@ namespace School.Services.Abstraction
         //Email=>UserDTO [Email-DisplayName-Token]
         //=> Not Found Error
 
-        Task<Result<UserDTO>> GetUserByEmailAsync(string email);
+        Task<Result<AuthenticationUserDTO>> GetUserByEmailAsync(string email);
 
-        Task<Result<UserDTO>> GetUserByNationalIdAsync(string nationalId);
+        Task<Result<AuthenticationUserDTO>> GetUserByNationalIdAsync(string nationalId);
 
 
         //Task<Result> ForgotPasswordAsync(ForgotPasswordDTO dto);

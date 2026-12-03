@@ -32,13 +32,22 @@ public class AuthenticationService : IAuthenticationService
         _emailService = emailService;
     }
     #region Essensial 
-    public async Task<Result<UserDTO>> RegisterAsync(RegisterDTO dto)
+    public async Task<Result<AuthenticationLoginResultDTO>> RegisterAsync(RegisterDTO dto)
     {
         if (dto.Password != dto.ConfirmPassword)
-            return Error.Validation("Identity.PasswordMismatch", "كلمتا المرور غير متطابقتين.");
-        if (await _userManager.Users.AnyAsync(x => x.NationalID == dto.NationalID))
-            return Error.Validation("Identity.NationalIdExists", "رقم الهوية أو الإقامة مستخدم بالفعل.");
+        {
+            return Error.Validation(
+                "Identity.PasswordMismatch",
+                "كلمتا المرور غير متطابقتين.");
+        }
 
+        if (await _userManager.Users.AnyAsync(
+            x => x.NationalID == dto.NationalID))
+        {
+            return Error.Validation(
+                "Identity.NationalIdExists",
+                "رقم الهوية أو الإقامة مستخدم بالفعل.");
+        }
 
         var user = new ApplicationUser
         {
@@ -47,55 +56,152 @@ public class AuthenticationService : IAuthenticationService
             UserName = dto.UserName,
             Email = dto.Email,
             PhoneNumber = dto.PhoneNumber
-
         };
-        var created = await _userManager.CreateAsync(user, dto.Password);
+
+        var created =
+            await _userManager.CreateAsync(
+                user,
+                dto.Password);
+
         if (!created.Succeeded)
-            return created
-                .Errors.Select(E => Error.Validation(E.Code, E.Description))
+        {
+            return created.Errors
+                .Select(error =>
+                    Error.Validation(
+                        error.Code,
+                        error.Description))
                 .ToList();
+        }
 
-        //var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-        //await _emailService.SendAsync(dto.Email, "تأكيد البريد الإلكتروني", $"رمز تأكيد البريد: {token}");
-        //return await CreateResponseAsync(user);
-        var token = await CreateTokenAsync(user);
-        return new UserDTO(user.NationalID, user.DisplayName, token);
+        var roles =
+            await _userManager.GetRolesAsync(user);
+
+        var token =
+            await CreateTokenAsync(user);
+
+        var userResponse =
+            new AuthenticationUserDTO(
+                user.NationalID,
+                user.DisplayName,
+                roles);
+
+        var result =
+            new AuthenticationLoginResultDTO(
+                userResponse,
+                token);
+
+        return result;
     }
+    //public async Task<Result<UserDTO>> RegisterAsync(RegisterDTO dto)
+    //{
+    //    if (dto.Password != dto.ConfirmPassword)
+    //        return Error.Validation("Identity.PasswordMismatch", "كلمتا المرور غير متطابقتين.");
+    //    if (await _userManager.Users.AnyAsync(x => x.NationalID == dto.NationalID))
+    //        return Error.Validation("Identity.NationalIdExists", "رقم الهوية أو الإقامة مستخدم بالفعل.");
 
-    public async Task<Result<UserDTO>> LoginAsync(LoginDTO dto)
+
+    //    var user = new ApplicationUser
+    //    {
+    //        NationalID = dto.NationalID,
+    //        DisplayName = dto.DisplayName,
+    //        UserName = dto.UserName,
+    //        Email = dto.Email,
+    //        PhoneNumber = dto.PhoneNumber
+
+    //    };
+    //    var created = await _userManager.CreateAsync(user, dto.Password);
+    //    if (!created.Succeeded)
+    //        return created
+    //            .Errors.Select(E => Error.Validation(E.Code, E.Description))
+    //            .ToList();
+
+    //    //var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+    //    //await _emailService.SendAsync(dto.Email, "تأكيد البريد الإلكتروني", $"رمز تأكيد البريد: {token}");
+    //    //return await CreateResponseAsync(user);
+    //    var token = await CreateTokenAsync(user);
+    //    return new UserDTO(user.NationalID, user.DisplayName, token);
+    //}
+
+    //public async Task<Result<UserDTO>> LoginAsync(LoginDTO dto)
+    //{
+    //    var user = await _userManager.Users.FirstOrDefaultAsync(x => x.NationalID == dto.NationalID);
+    //    if (user is null || user.IsDeleted)
+    //        return Error.InvalidCredentials("User.InvalidCredentials");
+    //    var valid = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, true);
+    //    if (valid.IsLockedOut)
+    //        return Error.Faliure("User.LockedOut", "Account is temporarily locked due to failed login attempts. Try again later or contact support.");
+
+    //    if (!valid.Succeeded) return Error.InvalidCredentials();
+
+    //    var token = await CreateTokenAsync(user);
+    //    return new UserDTO(user.NationalID, user.DisplayName, token);
+    //}
+    public async Task<Result<AuthenticationLoginResultDTO>> LoginAsync(
+    LoginDTO dto)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.NationalID == dto.NationalID);
-        if (user is null || user.IsDeleted)
-            return Error.InvalidCredentials("User.InvalidCredentials");
-        var valid = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, true);
-        if (valid.IsLockedOut)
-            return Error.Faliure("User.LockedOut", "Account is temporarily locked due to failed login attempts. Try again later or contact support.");
+        var user = await _userManager.Users
+            .FirstOrDefaultAsync(x =>
+                x.NationalID == dto.NationalID);
 
-        if (!valid.Succeeded) return Error.InvalidCredentials();
+        if (user is null || user.IsDeleted)
+        {
+            return Error.InvalidCredentials(
+                "User.InvalidCredentials");
+        }
+
+        var valid =
+            await _signInManager.CheckPasswordSignInAsync(
+                user,
+                dto.Password,
+                true);
+
+        if (valid.IsLockedOut)
+        {
+            return Error.Faliure(
+                "User.LockedOut",
+                "Account is temporarily locked.");
+        }
+
+        if (!valid.Succeeded)
+        {
+            return Error.InvalidCredentials();
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
 
         var token = await CreateTokenAsync(user);
-        return new UserDTO(user.NationalID, user.DisplayName, token);
-    }
 
+        var userResponse = new AuthenticationUserDTO(
+            user.NationalID,
+            user.DisplayName,
+            roles);
+
+        var result = new AuthenticationLoginResultDTO(
+            userResponse,
+            token);
+
+        return result;
+    }
     public async Task<bool> CheckAccAsync(string ID) =>
    await _userManager.Users.AnyAsync(x => x.NationalID == ID && !x.IsDeleted);
 
-    public async Task<Result<UserDTO>> GetUserByEmailAsync(string email)
+    public async Task<Result<AuthenticationUserDTO>> GetUserByEmailAsync(string email)
     {
         var user = await _userManager.FindByEmailAsync(email);
+        var roles = await _userManager.GetRolesAsync(user!);
         return user is null || user.IsDeleted
             ? Error.NotFound()
-            : new UserDTO(user.NationalID, user.DisplayName, string.Empty);
+            : new AuthenticationUserDTO(user.NationalID, user.DisplayName, roles);
     }
 
-    public async Task<Result<UserDTO>> GetUserByNationalIdAsync(string nationalId)
+    public async Task<Result<AuthenticationUserDTO>> GetUserByNationalIdAsync(string nationalId)
     {
         var user = await _userManager.Users
             .FirstOrDefaultAsync(u => u.NationalID == nationalId && !u.IsDeleted);
-
+        var roles = await _userManager.GetRolesAsync(user!);
         return user is null
             ? Error.NotFound()
-            : new UserDTO(user.NationalID, user.DisplayName, string.Empty);
+            : new AuthenticationUserDTO(user.NationalID, user.DisplayName, roles);
     }
 
     private async Task<string> CreateTokenAsync(ApplicationUser user)
@@ -106,8 +212,9 @@ public class AuthenticationService : IAuthenticationService
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id),
             new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(ClaimTypes.Email, user.Email!),
-            new Claim(JwtRegisteredClaimNames.Name, user.UserName!),
+            new Claim("NationalID", user.NationalID),
+            new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
+            new Claim(JwtRegisteredClaimNames.Name, user.UserName ?? string.Empty),
         };
 
         var roles = await _userManager.GetRolesAsync(user);
@@ -122,7 +229,7 @@ public class AuthenticationService : IAuthenticationService
         var token = new JwtSecurityToken(
             issuer: _configuration["JwtOptions:Issuer"],  // Registered Claim
             audience: _configuration["JwtOptions:Audience"], // Registered Claim
-            expires: DateTime.UtcNow.AddHours(1), //Registered Claim
+            expires: DateTime.UtcNow.AddHours(2), //Registered Claim
             claims: claims, //Private Claim
             signingCredentials: cred // used in Signeture
         );
