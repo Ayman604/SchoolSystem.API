@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using School.Services.Abstraction;
 using School.Shared.CommonResponses;
 using School.Shared.DTOs.IdentityDTOs;
 
 namespace School.Presentation.Controllers;
 
+[EnableRateLimiting("FixedPolicy")]
 public class AuthenticationController : ApiBaseController
 {
     private readonly IAuthenticationService _authenticationService;
