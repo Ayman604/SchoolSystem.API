@@ -1,10 +1,14 @@
 ﻿namespace School.Shared.DTOs.PostDTOs
 {
-    public enum PostSortingOptions
+    public enum PostSortBy
     {
-        Newest = 1,
-        Oldest = 2,
-        TitleAsc = 3,
-        TitleDesc = 4
+        CreatedAt = 1,
+        Title = 2
+    }
+
+    public enum SortDirection
+    {
+        Asc = 1,
+        Desc = 2
     }
 }

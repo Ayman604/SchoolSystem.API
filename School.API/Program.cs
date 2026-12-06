@@ -148,6 +148,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IGalleryService, GalleryService>();
 builder.Services.AddScoped<INewsService, NewsService>();
 builder.Services.AddScoped<IOurPrideService, OurPrideService>();
+builder.Services.AddScoped<IOurTeamService, OurTeamService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddHttpClient<IImageKitService, ImageKitService>();

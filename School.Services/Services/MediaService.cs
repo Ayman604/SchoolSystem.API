@@ -142,7 +142,8 @@ namespace School.Services.Services
             return category is
                 MediaCategory.News or
                 MediaCategory.OurPride or
-                MediaCategory.Gallery;
+                MediaCategory.Gallery or
+                MediaCategory.OurTeam;
         }
     }
 }

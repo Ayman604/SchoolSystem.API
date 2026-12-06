@@ -4,5 +4,6 @@
     {
         News = 1,
         OurPride = 2,
+        OurTeam = 3,
     }
 }

@@ -6,15 +6,16 @@
 
         public bool? IsPublished { get; set; }
 
-        public PostSortingOptions Sort { get; set; }
-            = PostSortingOptions.Newest;
+        public PostSortBy SortBy { get; set; } = PostSortBy.CreatedAt;
 
-        private int _pageIndex = 1;
+        public SortDirection SortDirection { get; set; } = SortDirection.Desc;
 
-        public int PageIndex
+        private int _pageNumber = 1;
+
+        public int PageNumber
         {
-            get => _pageIndex;
-            set => _pageIndex = value <= 0 ? 1 : value;
+            get => _pageNumber;
+            set => _pageNumber = value <= 0 ? 1 : value;
         }
 
         private const int DefaultPageSize = 10;

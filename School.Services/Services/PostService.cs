@@ -234,7 +234,7 @@ namespace School.Services.Services
             {
                 Items = posts.Select(MapToDto).ToList(),
 
-                PageIndex = queryParams.PageIndex,
+                PageIndex = queryParams.PageNumber,
 
                 PageSize = queryParams.PageSize,
 
@@ -273,7 +273,7 @@ namespace School.Services.Services
             {
                 Items = posts.Select(MapToDto).ToList(),
 
-                PageIndex = queryParams.PageIndex,
+                PageIndex = queryParams.PageNumber,
 
                 PageSize = queryParams.PageSize,
 
@@ -297,8 +297,8 @@ namespace School.Services.Services
 
             var mediaRepository = _unitOfWork.GetRepository<Media, int>();
 
-            var category = ContentType == PostType.News ? MediaCategory.News : MediaCategory.OurPride;
-
+            //var category = ContentType == PostType.News ? MediaCategory.News : MediaCategory.OurPride;
+            var category = MediaCategory;
             var spec = new MediaByIdsSpecifications(
                 ids,
                 category);

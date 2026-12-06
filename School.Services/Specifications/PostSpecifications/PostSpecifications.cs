@@ -8,18 +8,18 @@ namespace School.Services.Specifications.PostSpecifications
     internal static class PostSpecificationsHelper
     {
         public static Expression<Func<Post, bool>> GetCriteria(
-        PostType type,
-        PostQueryParams queryParams,
-        bool includeDeleted = false)
+            PostType type,
+            PostQueryParams queryParams,
+            bool includeDeleted = false)
         {
             return post =>
-           post.Type == type &&
-           (includeDeleted || !post.IsDeleted) &&
-           (queryParams.IsPublished == null ||
-            post.IsPublished == queryParams.IsPublished) &&
-           (string.IsNullOrWhiteSpace(queryParams.Search) ||
-            post.Title.Contains(queryParams.Search) ||
-            post.Content.Contains(queryParams.Search));
+                post.Type == type &&
+                (includeDeleted || !post.IsDeleted) &&
+                (queryParams.IsPublished == null ||
+                 post.IsPublished == queryParams.IsPublished) &&
+                (string.IsNullOrWhiteSpace(queryParams.Search) ||
+                 post.Title.Contains(queryParams.Search) ||
+                 post.Content.Contains(queryParams.Search));
         }
     }
 
@@ -36,29 +36,34 @@ namespace School.Services.Specifications.PostSpecifications
         {
             AddInclude("MediaAttachments.Media");
 
-            switch (queryParams.Sort)
+            if (queryParams.SortBy == PostSortBy.Title)
             {
-                case PostSortingOptions.Oldest:
-                    AddOrderBy(p => p.Id);
-                    break;
-
-                case PostSortingOptions.TitleAsc:
+                if (queryParams.SortDirection == SortDirection.Asc)
+                {
                     AddOrderBy(p => p.Title);
-                    break;
-
-                case PostSortingOptions.TitleDesc:
+                }
+                else
+                {
                     AddOrderByDescending(p => p.Title);
-                    break;
-
-                default:
-                    AddOrderByDescending(p => p.Id);
-                    break;
+                }
+            }
+            else
+            {
+                if (queryParams.SortDirection == SortDirection.Asc)
+                {
+                    AddOrderBy(p => p.UpdatedAtUtc);
+                }
+                else
+                {
+                    AddOrderByDescending(p => p.UpdatedAtUtc);
+                }
             }
 
             ApplyPagination(
                 queryParams.PageSize,
-                queryParams.PageIndex);
+                queryParams.PageNumber);
         }
     }
+
 }
 
