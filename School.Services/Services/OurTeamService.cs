@@ -15,6 +15,6 @@ namespace School.Services.Services
             PostType.OurTeam;
 
         protected override MediaCategory MediaCategory =>
-            MediaCategory.Profile;
+            MediaCategory.OurTeam;
     }
 }
