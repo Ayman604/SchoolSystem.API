@@ -26,7 +26,7 @@ public class AuthenticationController : ApiBaseController
         {
             HttpOnly = true,
             Secure = true,
-            SameSite = SameSiteMode.None, //Lax
+            SameSite = SameSiteMode.Lax, //None
             Path = "/",
             Expires = expiresAt,
             IsEssential = true
