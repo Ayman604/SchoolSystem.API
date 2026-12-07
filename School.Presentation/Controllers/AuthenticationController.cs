@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,7 @@ using School.Shared.DTOs.IdentityDTOs;
 
 namespace School.Presentation.Controllers;
 
-[EnableRateLimiting("FixedPolicy")]
+
 public class AuthenticationController : ApiBaseController
 {
     private readonly IAuthenticationService _authenticationService;
@@ -33,9 +34,17 @@ public class AuthenticationController : ApiBaseController
         };
     }
 
-
+    [HttpGet("csrf-token")]
+    [AllowAnonymous]
+    public IActionResult GetCsrfToken([FromServices] IAntiforgery antiforgery)
+    {
+        var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+        return Ok(new { token = tokens.RequestToken });
+    }
 
     [HttpPost("register")]
+    [AllowAnonymous]
+    [EnableRateLimiting("RegisterPolicy")]
     public async Task<ActionResult<AuthenticationUserDTO>> Register(
     RegisterDTO registerDTO)
     {
@@ -60,6 +69,8 @@ public class AuthenticationController : ApiBaseController
 
 
     [HttpPost("login")]
+    [AllowAnonymous]
+    [EnableRateLimiting("LoginPolicy")]
     public async Task<ActionResult<AuthenticationUserDTO>> Login(LoginDTO loginDTO)
     {
         var result = await _authenticationService.LoginAsync(loginDTO);
@@ -82,15 +93,33 @@ public class AuthenticationController : ApiBaseController
         return Ok(loginResult.User);
     }
 
+    //[HttpPost("Logout")]
+    //public IActionResult Logout()
+    //{
+    //    Response.Cookies.Delete("access_token");
+    //    return Ok();
+    //}
+
     [HttpPost("Logout")]
+    [AllowAnonymous]
     public IActionResult Logout()
     {
-        Response.Cookies.Delete("access_token");
+        Response.Cookies.Delete(
+            AccessTokenCookieName,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Path = "/"
+            });
+
         return Ok();
     }
 
     [Authorize(Roles = "SuperAdmin")]
-    [HttpGet("AccountlExists")]
+    [HttpGet("AccountExists")]
+    [EnableRateLimiting("GeneralApiPolicy")]
     public async Task<ActionResult<bool>> CheckEmail(string email)
     {
         var Result = await _authenticationService.CheckAccAsync(email);
@@ -100,6 +129,7 @@ public class AuthenticationController : ApiBaseController
 
     [Authorize]
     [HttpGet("CurrentUser")]
+    [EnableRateLimiting("GeneralApiPolicy")]
     public async Task<ActionResult<AuthenticationUserDTO>> GetCurrentUser()
     {
         var nationalId = GetNationalIdFromToken();
