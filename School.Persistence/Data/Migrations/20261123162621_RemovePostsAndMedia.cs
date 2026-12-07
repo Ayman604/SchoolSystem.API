@@ -10,8 +10,9 @@ namespace School.Persistence.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(name: "Student");
-            migrationBuilder.DropTable(name: "Course");
+
+            migrationBuilder.Sql("DROP TABLE IF EXISTS [Student];");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS [Course];");
         }
 
         /// <inheritdoc />
