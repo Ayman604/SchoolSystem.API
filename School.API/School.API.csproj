@@ -21,4 +21,11 @@
     <ProjectReference Include="..\School.Presentation\School.Presentation.csproj" />
   </ItemGroup>
 
+	<ItemGroup>
+		<Content Include="..\School.Persistence\Data\DataSeed\JsonFiles\*.json" Link="Data\DataSeed\JsonFiles\%(Filename)%(Extension)">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</Content>
+	</ItemGroup>
+
 </Project>

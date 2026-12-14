@@ -34,10 +34,13 @@ namespace School.Persistence.Data.DataSeed
 
         private async Task SeedDataFromJson<T, TKey>(string fileNmae, DbSet<T> dbset) where T : BaseEntity<TKey>
         {
-            var FilePath = @"..\School.Persistence\Data\DataSeed\JsonFiles\" + fileNmae;
+            //var FilePath = @"..\School.Persistence\Data\DataSeed\JsonFiles\" + fileNmae;
+
+            var FilePath = Path.Combine(AppContext.BaseDirectory, "Data", "DataSeed", "JsonFiles", fileNmae);
             if (!File.Exists(FilePath))
             {
-                throw new FileNotFoundException($"The file {fileNmae} was not found in the path {FilePath}");
+                //throw new FileNotFoundException($"The file {fileNmae} was not found in the path {FilePath}");
+                return;
             }
 
             try
