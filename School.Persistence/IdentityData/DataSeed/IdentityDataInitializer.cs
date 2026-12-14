@@ -36,24 +36,7 @@ namespace School.Persistence.IdentityData.DataSeed
                 }
                 if (!_userManager.Users.Any())
                 {
-                    //Create Object from Application User.
-                    var UserAyman = new ApplicationUser
-                    {
-                        NationalID = "1604604604",
-                        DisplayName = "Ayman Elzoghby",
-                        UserName = "AymanElzoghby",
-                        Email = "aymanelzoghby090@gmail.com",
-                        PhoneNumber = "0558009730",
-                    };
-
-
-                    // Create User and password.
-                    await _userManager.CreateAsync(UserAyman, "Aym@n_ElZ0ghby6o4");
-
-                    //Give User his roles.
-                    var RolesAyman = new List<string> { "SuperAdmin", "Admin", "Teacher" };
-                    // Assign Roles for their owned User.
-                    await _userManager.AddToRolesAsync(UserAyman, RolesAyman);
+                    //  12 07127386
 
 
                 }
